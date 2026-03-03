@@ -1,0 +1,256 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>{% block title %}Expense Hub{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="shortcut icon" href="{% static 'images/favicon.ico' %}">
+    <link href="{% static 'css/bootstrap.min.css' %}" id="bootstrap-style" rel="stylesheet" type="text/css" />
+    <link href="{% static 'css/icons.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'css/app.min.css' %}" id="app-style" rel="stylesheet" type="text/css" />
+    <link href="{%static 'libs/tui-chart/tui-chart.min.css' %}" rel="stylesheet" type="text/css" />
+
+</head>
+
+<body data-sidebar="dark">
+
+    <div id="layout-wrapper">
+
+        <header id="page-topbar">
+            <div class="navbar-header">
+                <div class="d-flex">
+                    <div class="navbar-brand-box">
+                        <a href="{% url 'dashboard' %}" class="logo logo-light">
+                            <span class="logo-lg">
+                                <h4 class="text-white mt-4">Expense Manager</h4>
+                            </span>
+                        </a>
+                    </div>
+
+                    <button type="button" class="btn btn-sm px-3 font-size-16 header-item waves-effect"
+                        id="vertical-menu-btn">
+                        <i class="fa fa-fw fa-bars"></i>
+                    </button>
+                </div>
+
+                <div class="d-flex">
+                    <div class="dropdown d-inline-block">
+                        <button type="button" class="btn header-item waves-effect" id="page-header-user-dropdown"
+                            data-toggle="dropdown">
+                            {% if user_profile and user_profile.avatar %}
+                            <img class="rounded-circle header-profile-user" src="{{ user_profile.avatar.url }}"
+                                alt="Header Avatar">
+                            {% else %}
+                            <img class="rounded-circle header-profile-user"
+                                src="{% static 'images/users/avatar-1.jpg' %}" alt="Header Avatar">
+                            {% endif %}
+                            <span class="d-none d-xl-inline-block ml-1"></span>
+                            <i class="mdi mdi-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-right">
+                            <a class="dropdown-item text-danger" href="{% url 'logout' %}"><i
+                                    class="bx bx-power-off font-size-16 align-middle mr-1 text-danger"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="vertical-menu">
+            <div data-simplebar class="h-100">
+                <div id="sidebar-menu">
+                    <ul class="metismenu list-unstyled" id="side-menu">
+                        <li class="menu-title">Main</li>
+                        <li>
+                            <a href="{% url 'dashboard' %}" class="waves-effect">
+                                <i class="bx bx-home-circle"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+
+                        <li class="menu-title">Financials</li>
+                        <li>
+                            <a href="{% url 'income' %}" class="waves-effect">
+                                <i class="bx bx-trending-up"></i>
+                                <span>Income</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'expenses' %}" class="waves-effect">
+                                <i class="bx bx-trending-down"></i>
+                                <span>Expenses</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'budget' %}" class="waves-effect">
+                                <i class="bx bx-wallet"></i>
+                                <span>Budget</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{% url 'inventory' %}" class="waves-effect">
+                                <i class="bx bx-list-ul"></i>
+                                <span>Transactions</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{% url 'contacts' %}" class="waves-effect">
+                                <i class="bx bx-user-circle"></i>
+                                <span>Contacts</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'profile' %}" class="waves-effect">
+                                <i class="bx bx-id-card"></i>
+                                <span>Profile</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'notifications' %}" class="waves-effect">
+                                <i class="bx bx-bell"></i>
+                                <span class="badge badge-pill badge-info float-right" id="side-notif-badge">0</span>
+                                <span>Notifications</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content" style="display: flex; flex-direction: column; min-height: 100vh;">
+            <div class="page-content" style="flex: 1;">
+                <div class="container-fluid">
+
+                    {% block content %}
+                    {% endblock %}
+
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="bg-dark text-light mt-5 py-4 footer-bottom">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Expense Dashboard</h5>
+                            <p class="text-muted">Manage your expenses efficiently.</p>
+                        </div>
+                        <div class="col-md-6 text-md-right">
+                            <p class="text-muted mb-0">&copy; 2026 Expense. All rights reserved.</p>
+                            <p class="text-muted">Crafted with <i class="mdi mdi-heart text-danger"></i> by Tabi</p>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+
+            <script src="{% static 'libs/jquery/jquery.min.js' %}"></script>
+            <script src="{% static 'libs/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+            <script src="{% static 'libs/metismenu/metisMenu.min.js' %}"></script>
+            <script src="{% static 'libs/simplebar/simplebar.min.js' %}"></script>
+            <script src="{% static 'libs/node-waves/waves.min.js' %}"></script>
+            <script src="{% static 'js/app.js' %}"></script>
+            <script src="{% static 'libs/tui-chart/tui-chart-all.min.js' %}"></script>
+            <script src="{% static 'libs/apexcharts/apexcharts.min.js' %}"></script>
+            <script src="{% static 'libs/tui-chart/tui-chart-all.min.js' %}"></script>
+            <script src="{% static 'libs/tui-chart/tui-chart-all.min.js' %}"></script>
+            <script src="{% static 'libs/tui-chart/maps/usa.js' %}"></script>
+            <script src="{% static 'js/pages/tui-charts.init.js' %}"></script>
+
+            <script src="{% static 'js/app.js' %}"></script>
+
+            <script>
+                var radialChart, columnChart;
+
+                function initCharts() {
+                    radialChart = new ApexCharts(
+                        document.querySelector("#radial_chart"),
+                        {
+                            series: [0],
+                            chart: { height: 250, type: 'radialBar' },
+                            labels: ['Expense Rate %'],
+                            colors: ['#556ee6'],
+                            plotOptions: {
+                                radialBar: {
+                                    dataLabels: {
+                                        name: { fontSize: '14px' },
+                                        value: { fontSize: '16px', formatter: function (val) { return parseFloat(val).toFixed(1) + '%'; } }
+                                    }
+                                }
+                            }
+                        }
+                    );
+                    radialChart.render();
+                    const container = document.getElementById('column_chart');
+                    // Build last-6-months labels dynamically from current date
+                    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                    const now = new Date();
+                    const initCategories = [];
+                    for (let i = 5; i >= 0; i--) {
+                        initCategories.push(monthNames[(now.getMonth() - i + 12) % 12]);
+                    }
+                    const data = {
+                        categories: initCategories,
+                        series: [{ name: 'Expenses', data: [0, 0, 0, 0, 0, 0] }]
+                    };
+                    const options = {
+                        chart: {
+                            width: 'auto',
+                            height: 350,
+                            title: 'Monthly Expenses'
+                        },
+                        yAxis: { title: 'Amount ($)' },
+                        xAxis: { title: 'Month' },
+                        legend: { align: 'top' }
+                    };
+
+                    columnChart = tui.chart.columnChart(container, data, options);
+                }
+
+                function updateDashboardData() {
+                    fetch("{% url 'dashboard_data' %}")
+                        .then(res => res.json())
+                        .then(data => {
+                            document.getElementById('total-items-count').innerText = '$' + data.total_income.toFixed(2);
+                            document.getElementById('rented-items-count').innerText = '$' + data.balance.toFixed(2);
+                            document.getElementById('total-orders-count').innerText = '$' + data.total_expenses.toFixed(2);
+
+                            var spentDisplay = document.getElementById('expenses-spent-display');
+                            if (spentDisplay) spentDisplay.innerText = "$" + data.total_expenses.toFixed(2);
+
+                            const budgetBadge = document.getElementById('budget-amount-display');
+                            if (budgetBadge) budgetBadge.innerText = "$" + data.budget.toFixed(2);
+
+                            const sideBadge = document.getElementById('side-notif-badge');
+                            if (sideBadge) {
+                                sideBadge.innerText = data.unread_notifications > 0 ? data.unread_notifications : '0';
+                                sideBadge.className = data.unread_notifications > 0 ? "badge badge-pill badge-danger float-right" : "badge badge-pill badge-info float-right";
+                            }
+
+                            var percentage = data.budget > 0 ? (data.total_expenses / data.budget) * 100 : 0;
+                            radialChart.updateSeries([parseFloat(percentage.toFixed(1))]);
+                            columnChart.setData({
+                                categories: data.months,
+                                series: [{ name: 'Expenses', data: data.monthly_sales }]
+                            });
+                        })
+                        .catch(err => console.error("Data Fetch Error:", err));
+                }
+
+                document.addEventListener("DOMContentLoaded", function () {
+                    initCharts();
+                    updateDashboardData();
+                    setInterval(updateDashboardData, 5000);
+                });
+            </script>
+
+            {% block scripts %}
+            {% endblock %}
+
+</body>
+
+</html>

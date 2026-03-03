@@ -1,0 +1,35 @@
+{% extends "index.html" %}
+{% block content %}
+
+<h2>Add Income</h2>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-{{ message.tags }}">{{ message }}</div>
+{% endfor %}
+{% endif %}
+
+<form class="form-box" method="POST" action="{% url 'add_income' %}">
+    {% csrf_token %}
+
+    <label>Source</label>
+    <select name="category" required>
+        <option value="">Select Source</option>
+        <option value="Salary">Salary</option>
+        <option value="Freelance">Freelance</option>
+        <option value="Investment">Investment</option>
+        <option value="Business">Business</option>
+        <option value="Gift">Gift</option>
+        <option value="Other">Other</option>
+    </select>
+
+    <label>Description</label>
+    <input type="text" name="description" placeholder="Enter description">
+
+    <label>Amount</label>
+    <input type="number" name="amount" step="0.01" min="0" required placeholder="Enter amount">
+
+    <button type="submit" class="btn-primary">Save</button>
+</form>
+
+{% endblock %}

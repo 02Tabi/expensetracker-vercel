@@ -1,0 +1,159 @@
+{% extends "index.html" %}
+{% block content %}
+
+<h2>Add Expense</h2>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-{{ message.tags }}">{{ message }}</div>
+{% endfor %}
+{% endif %}
+
+<form class="form-box" method="POST" action="{% url 'add_expense' %}" id="addExpenseForm">
+    {% csrf_token %}
+
+    <label>Category</label>
+    <select name="category" required>
+        <option value="">Select Category</option>
+        <option value="Food">Food</option>
+        <option value="Transport">Transport</option>
+        <option value="Utilities">Utilities</option>
+        <option value="Entertainment">Entertainment</option>
+        <option value="Health">Health</option>
+        <option value="Education">Education</option>
+        <option value="Shopping">Shopping</option>
+        <option value="Other">Other</option>
+    </select>
+
+    <label>Description</label>
+    <input type="text" name="description" placeholder="Enter description">
+
+    <label>Amount</label>
+    <input type="number" name="amount" id="expenseAmount" step="0.01" min="0" required placeholder="Enter amount">
+
+    <button type="submit" class="btn-primary">Save</button>
+</form>
+
+<!-- Budget Warning Modal -->
+<div class="modal fade" id="budgetWarningModal" tabindex="-1" role="dialog" aria-labelledby="budgetWarningLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header" id="budgetModalHeader">
+                <h5 class="modal-title" id="budgetWarningLabel">
+                    <i class="bx bx-error-circle"></i> Budget Warning
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="budgetWarningBody">
+                <!-- Filled dynamically by JS -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmExpenseBtn">Confirm & Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var form = document.getElementById('addExpenseForm');
+        var modal = $('#budgetWarningModal');
+        var confirmBtn = document.getElementById('confirmExpenseBtn');
+        var skipCheck = false;
+
+        form.addEventListener('submit', function (e) {
+            if (skipCheck) {
+                return true;
+            }
+
+            e.preventDefault();
+
+            var amount = parseFloat(document.getElementById('expenseAmount').value);
+            if (isNaN(amount) || amount <= 0) {
+                form.submit();
+                return;
+            }
+
+            fetch("{% url 'budget_check' %}")
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (data.budget_amount <= 0) {
+                        // No budget set — submit without warning
+                        skipCheck = true;
+                        form.submit();
+                        return;
+                    }
+
+                    var projectedTotal = data.total_spent + amount;
+                    var projectedPct = (projectedTotal / data.budget_amount) * 100;
+                    var header = document.getElementById('budgetModalHeader');
+                    var body = document.getElementById('budgetWarningBody');
+
+                    if (projectedPct >= 100) {
+                        // DANGER — will exceed budget
+                        header.style.background = 'linear-gradient(135deg, #dc3545, #c82333)';
+                        header.style.color = '#fff';
+                        body.innerHTML =
+                            '<div style="text-align:center; padding: 10px;">' +
+                            '<i class="bx bx-x-circle" style="font-size:48px; color:#dc3545;"></i>' +
+                            '<h4 style="margin-top:10px; color:#dc3545;">Budget Exceeded!</h4>' +
+                            '<p>Adding this expense of <strong>$' + amount.toFixed(2) + '</strong> will push your spending to ' +
+                            '<strong>' + projectedPct.toFixed(1) + '%</strong> of your monthly budget.</p>' +
+                            '<div style="background:#f8d7da; border-radius:8px; padding:12px; margin-top:10px;">' +
+                            '<p style="margin:0;"><strong>Current Spent:</strong> $' + data.total_spent.toFixed(2) + ' / $' + data.budget_amount.toFixed(2) + '</p>' +
+                            '<p style="margin:4px 0 0 0;"><strong>After this expense:</strong> $' + projectedTotal.toFixed(2) + '</p>' +
+                            '</div>' +
+                            '</div>';
+                        confirmBtn.className = 'btn btn-danger';
+                        confirmBtn.textContent = 'Exceed Budget & Save';
+                        modal.modal('show');
+
+                    } else if (projectedPct >= 80) {
+                        // WARNING — approaching budget
+                        header.style.background = 'linear-gradient(135deg, #ffc107, #e0a800)';
+                        header.style.color = '#212529';
+                        body.innerHTML =
+                            '<div style="text-align:center; padding: 10px;">' +
+                            '<i class="bx bx-error" style="font-size:48px; color:#ffc107;"></i>' +
+                            '<h4 style="margin-top:10px; color:#856404;">Approaching Budget Limit</h4>' +
+                            '<p>Adding this expense of <strong>$' + amount.toFixed(2) + '</strong> will bring you to ' +
+                            '<strong>' + projectedPct.toFixed(1) + '%</strong> of your monthly budget.</p>' +
+                            '<div style="background:#fff3cd; border-radius:8px; padding:12px; margin-top:10px;">' +
+                            '<p style="margin:0;"><strong>Current Spent:</strong> $' + data.total_spent.toFixed(2) + ' / $' + data.budget_amount.toFixed(2) + '</p>' +
+                            '<p style="margin:4px 0 0 0;"><strong>After this expense:</strong> $' + projectedTotal.toFixed(2) + ' (' + projectedPct.toFixed(1) + '%)</p>' +
+                            '</div>' +
+                            '</div>';
+                        confirmBtn.className = 'btn btn-warning';
+                        confirmBtn.textContent = 'Confirm & Save';
+                        modal.modal('show');
+
+                    } else {
+                        // Under 80% — submit normally
+                        skipCheck = true;
+                        form.submit();
+                    }
+                })
+                .catch(function (err) {
+                    console.error('Budget check failed:', err);
+                    // On error, just submit the form
+                    skipCheck = true;
+                    form.submit();
+                });
+        });
+
+        // When user clicks Confirm in the modal
+        confirmBtn.addEventListener('click', function () {
+            modal.modal('hide');
+            skipCheck = true;
+            form.submit();
+        });
+    });
+</script>
+{% endblock %}

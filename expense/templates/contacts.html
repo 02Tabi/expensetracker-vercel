@@ -1,0 +1,137 @@
+{% extends 'index.html' %}
+{% block content %}
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-flex align-items-center justify-content-between">
+            <h4 class="mb-0 font-size-18">Contacts</h4>
+            <span class="badge bg-primary" id="contacts-count">{{ contacts|length }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <!-- Search filter -->
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <input type="text" class="form-control" id="contacts-search" placeholder="Search contacts...">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-centered table-nowrap mb-0" id="contacts-table">
+                <thead class="thead-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Date Joined</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="contacts-tbody">
+                    {% for contact in contacts %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-xs" style="margin-right: 8px;">
+                                    <span class="avatar-title rounded-circle bg-primary text-white">
+                                        {{ contact.username|make_list|first|upper }}
+                                    </span>
+                                </div>
+                                <span>{{ contact.username }}</span>
+                            </div>
+                        </td>
+                        <td>{{ contact.email|default:"—" }}</td>
+                        <td>{{ contact.date_joined|date:"M d, Y" }}</td>
+                        <td>
+                            {% if contact.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">No contacts found. Other registered users will
+                            appear here.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Search filter for contacts table
+    document.getElementById('contacts-search').addEventListener('input', function () {
+        var query = this.value.toLowerCase();
+        var rows = document.querySelectorAll('#contacts-tbody tr');
+        rows.forEach(function (row) {
+            var text = row.textContent.toLowerCase();
+            row.style.display = text.includes(query) ? '' : 'none';
+        });
+    });
+
+    // Auto-refresh contacts every 15 seconds
+    function refreshContacts() {
+        fetch("{% url 'contacts_data' %}")
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('contacts-tbody');
+                const countBadge = document.getElementById('contacts-count');
+                if (!tbody) return;
+
+                countBadge.textContent = data.contacts.length;
+
+                let html = '';
+                if (data.contacts.length === 0) {
+                    html = '<tr><td colspan="5" class="text-center text-muted">No contacts found. Other registered users will appear here.</td></tr>';
+                } else {
+                    data.contacts.forEach((c, i) => {
+                        const initial = c.username.charAt(0).toUpperCase();
+                        const statusBadge = c.is_active
+                            ? '<span class="badge bg-success">Active</span>'
+                            : '<span class="badge bg-danger">Inactive</span>';
+                        html += `<tr>
+                            <td>${i + 1}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-xs" style="margin-right: 8px;">
+                                        <span class="avatar-title rounded-circle bg-primary text-white">${initial}</span>
+                                    </div>
+                                    <span>${c.username}</span>
+                                </div>
+                            </td>
+                            <td>${c.email || '—'}</td>
+                            <td>${c.date_joined}</td>
+                            <td>${statusBadge}</td>
+                        </tr>`;
+                    });
+                }
+                tbody.innerHTML = html;
+
+                // Re-apply the current search filter after refresh
+                var searchInput = document.getElementById('contacts-search');
+                if (searchInput && searchInput.value) {
+                    var query = searchInput.value.toLowerCase();
+                    var rows = document.querySelectorAll('#contacts-tbody tr');
+                    rows.forEach(function (row) {
+                        var text = row.textContent.toLowerCase();
+                        row.style.display = text.includes(query) ? '' : 'none';
+                    });
+                }
+            })
+            .catch(err => console.error("Contacts fetch error:", err));
+    }
+
+    setInterval(refreshContacts, 15000);
+</script>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'index.html' %}
+{% block content %}
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-flex align-items-center justify-content-between">
+            <h4 class="mb-0 font-size-18">Notifications</h4>
+            <span class="badge badge-primary" id="notif-count">{{ notifications|length }}</span>
+        </div>
+    </div>
+</div>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-{{ message.tags }}">{{ message }}</div>
+{% endfor %}
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <ul class="notifications-list list-unstyled" id="notifications-list">
+            {% for notif in notifications %}
+            <li class="d-flex align-items-start mb-3 p-2 {% if not notif.is_read %}bg-light{% endif %}"
+                style="border-bottom: 1px solid #eee;">
+                <div class="mr-3">
+                    <i class="bx bx-bell font-size-20 text-primary"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <p class="mb-1">{{ notif.message }}</p>
+                    <small class="text-muted">{{ notif.timestamp|date:"M d, Y H:i" }}</small>
+                </div>
+            </li>
+            {% empty %}
+            <li class="text-muted p-3">No notifications yet.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function refreshNotifications() {
+        fetch("{% url 'notifications_data' %}")
+            .then(res => res.json())
+            .then(data => {
+                const list = document.getElementById('notifications-list');
+                const countBadge = document.getElementById('notif-count');
+                if (!list) return;
+
+                countBadge.textContent = data.notifications.length;
+
+                let html = '';
+                if (data.notifications.length === 0) {
+                    html = '<li class="text-muted p-3">No notifications yet.</li>';
+                } else {
+                    data.notifications.forEach(n => {
+                        const bgClass = n.is_read ? '' : 'bg-light';
+                        html += `<li class="d-flex align-items-start mb-3 p-2 ${bgClass}" style="border-bottom: 1px solid #eee;">
+                            <div class="mr-3"><i class="bx bx-bell font-size-20 text-primary"></i></div>
+                            <div class="flex-grow-1">
+                                <p class="mb-1">${n.message}</p>
+                                <small class="text-muted">${n.timestamp}</small>
+                            </div>
+                        </li>`;
+                    });
+                }
+                list.innerHTML = html;
+            })
+            .catch(err => console.error("Notification fetch error:", err));
+    }
+
+    setInterval(refreshNotifications, 10000);
+</script>
+{% endblock %}

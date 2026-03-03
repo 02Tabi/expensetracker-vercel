@@ -1,0 +1,26 @@
+{% extends 'index.html' %}
+{% block content %}
+
+<h2>Budget</h2>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-{{ message.tags }}">{{ message }}</div>
+{% endfor %}
+{% endif %}
+
+<div class="form-box">
+    <form method="POST" action="{% url 'budget' %}">
+        {% csrf_token %}
+        <label>Monthly Budget</label>
+        <input type="number" name="monthly_budget" step="0.01" min="0" value="{{ budget_amount }}" required>
+        <button type="submit" class="btn-primary">Update Budget</button>
+    </form>
+</div>
+
+<p>Total Budget: <span class="green">${{ budget_amount|floatformat:2 }}</span></p>
+<p>Total Spent: <span class="red">${{ total_spent|floatformat:2 }}</span></p>
+<p>Remaining: <span class="{% if remaining >= 0 %}green{% else %}red{% endif %}">${{ remaining|floatformat:2 }}</span>
+</p>
+
+{% endblock %}

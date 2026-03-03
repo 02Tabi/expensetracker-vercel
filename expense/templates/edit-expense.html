@@ -1,0 +1,27 @@
+{% extends "index.html" %}
+{% block content %}
+
+<h2>Edit {{ expense.transaction_type|title }}</h2>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-{{ message.tags }}">{{ message }}</div>
+{% endfor %}
+{% endif %}
+
+<form class="form-box" method="POST" action="{% url 'edit_expense' expense.id %}">
+    {% csrf_token %}
+
+    <label>Category</label>
+    <input type="text" name="category" value="{{ expense.category }}" required>
+
+    <label>Description</label>
+    <input type="text" name="description" value="{{ expense.description }}">
+
+    <label>Amount</label>
+    <input type="number" name="amount" step="0.01" min="0" value="{{ expense.amount }}" required>
+
+    <button type="submit" class="btn-primary">Update</button>
+</form>
+
+{% endblock %}
